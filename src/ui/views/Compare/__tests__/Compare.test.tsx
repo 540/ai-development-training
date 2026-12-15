@@ -50,8 +50,7 @@ describe('Compare', () => {
 
     await screen.findByText('Toyota Camry')
     const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
-    const plugInHybridCost = TEXTS.compare.energyCostValue('6,98') + TEXTS.compare.plugInHybridMark
-    expect(within(energyCostRow!).getByText(plugInHybridCost)).toHaveClass(/best/)
+    expect(within(energyCostRow!).getByText('6,98 €/100 km*')).toHaveClass(/best/)
     expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('13,95'))).not.toHaveClass(/best/)
     expect(screen.getByText(TEXTS.compare.plugInHybridNote)).toBeInTheDocument()
   })
@@ -67,6 +66,23 @@ describe('Compare', () => {
     const plugInHybridCost = TEXTS.compare.energyCostValue('6,98') + TEXTS.compare.plugInHybridMark
     expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('3,74'))).toHaveClass(/best/)
     expect(within(energyCostRow!).getByText(plugInHybridCost)).not.toHaveClass(/best/)
+  })
+
+  it('shows no data without an asterisk for a plug-in hybrid without fuel consumption', async () => {
+    const plugInHybridWithoutFuelDTO = { ...priusPrimeDTO, comb08: '0' }
+    mockFuelEconomyApi([camryDTO, plugInHybridWithoutFuelDTO])
+    compare(['47085', '47501'])
+
+    render(<Compare />)
+
+    await screen.findByText('Toyota Camry')
+    const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
+    expect(within(energyCostRow!).getByText(TEXTS.compare.noData)).not.toHaveClass(/best/)
+    expect(
+      within(energyCostRow!).queryByText(TEXTS.compare.noData + TEXTS.compare.plugInHybridMark),
+    ).not.toBeInTheDocument()
+    expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('13,95'))).toHaveClass(/best/)
+    expect(screen.getByText(TEXTS.compare.plugInHybridNote)).toBeInTheDocument()
   })
 
   it('highlights nothing when there is a single vehicle', async () => {
