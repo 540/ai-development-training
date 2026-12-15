@@ -24,17 +24,23 @@ interface PricedEnergy {
   price: number
 }
 
-/** Which consumption each priced fuel kind uses and what its energy costs */
+/**
+ * Which consumption each priced fuel kind uses and what its energy costs.
+ * A plug-in hybrid uses only its combined gasoline consumption (`comb08`, with
+ * the battery depleted): its electric part is not counted.
+ */
 const PRICED_ENERGY: Partial<Record<FuelKind, PricedEnergy>> = {
   gasoline: { consumption: (vehicle) => vehicle.liters, price: ENERGY_PRICES.gasolineEurosPerLiter },
   hybrid: { consumption: (vehicle) => vehicle.liters, price: ENERGY_PRICES.gasolineEurosPerLiter },
+  plugInHybrid: { consumption: (vehicle) => vehicle.liters, price: ENERGY_PRICES.gasolineEurosPerLiter },
   diesel: { consumption: (vehicle) => vehicle.liters, price: ENERGY_PRICES.dieselEurosPerLiter },
   electric: { consumption: (vehicle) => vehicle.electricity, price: ENERGY_PRICES.electricityEurosPerKwh },
 }
 
 /**
  * What the energy to drive 100 km costs in Spain, in euros rounded to cents,
- * using the combined consumption. Null when there is no price for the fuel
+ * using the combined consumption (only the gasoline one for a plug-in
+ * hybrid). Null when there is no price for the fuel
  * or the source gives no consumption.
  */
 export const energyCostPer100Km = (vehicle: Vehicle): number | null => {

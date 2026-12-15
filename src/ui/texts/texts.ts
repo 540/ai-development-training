@@ -82,6 +82,8 @@ export const TEXTS = {
     energyCost: 'Coste de energía',
     energyCostValue: (amount: string) => `${amount} €/100 km`,
     noData: 'Sin dato',
+    plugInHybridMark: '*',
+    plugInHybridNote: '* Híbrido enchufable: calculado solo con el consumo en gasolina',
     energyCostNote: (gasoline: string, diesel: string, electricity: string) =>
       `Solo energía, con consumo combinado. Precios medios en España, diciembre de 2026: gasolina ${gasoline} €/L, diésel ${diesel} €/L y electricidad ${electricity} €/kWh (carga en casa). No incluye compra, impuestos ni mantenimiento.`,
     range: 'Autonomía (km)',
