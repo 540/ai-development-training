@@ -1,6 +1,6 @@
 import { bz4x, camry } from '@/test/fixtures'
 import { FuelKind, Vehicle } from '../Vehicle'
-import { cheapestToRun, energyCostPer100Km } from '../energyCost'
+import { canCompareCost, cheapestToRun, energyCostPer100Km } from '../energyCost'
 
 const withLiters = (fuel: FuelKind, combined: number): Vehicle => ({
   ...camry,
@@ -95,5 +95,19 @@ describe('cheapestToRun', () => {
 
   it('picks nobody when no vehicle has a cost', () => {
     expect(cheapestToRun([withLiters('hydrogen', 1)])).toEqual([])
+  })
+})
+
+describe('canCompareCost', () => {
+  it('compares two vehicles with a cost', () => {
+    expect(canCompareCost([camry, bz4x])).toBe(true)
+  })
+
+  it('does not compare a single vehicle', () => {
+    expect(canCompareCost([camry])).toBe(false)
+  })
+
+  it('does not compare when only one vehicle has a cost', () => {
+    expect(canCompareCost([camry, withLiters('hydrogen', 1)])).toBe(false)
   })
 })

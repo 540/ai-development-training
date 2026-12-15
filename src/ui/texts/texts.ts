@@ -86,6 +86,9 @@ export const TEXTS = {
     plugInHybridNote: '* Híbrido enchufable: calculado solo con el consumo en gasolina',
     energyCostNote: (gasoline: string, diesel: string, electricity: string) =>
       `Solo energía, con consumo combinado. Precios medios en España, diciembre de 2026: gasolina ${gasoline} €/L, diésel ${diesel} €/L y electricidad ${electricity} €/kWh (carga en casa). No incluye compra, impuestos ni mantenimiento.`,
+    cheapestOne: (name: string) => `El más barato de usar en España es ${name}`,
+    cheapestTie: (names: string[]) =>
+      `Empatan como más baratos de usar: ${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`,
     range: 'Autonomía (km)',
     fuelEconomyScore: 'Puntuación de consumo',
   },

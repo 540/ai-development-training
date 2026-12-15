@@ -123,4 +123,69 @@ describe('Compare', () => {
     expect(await screen.findByText('Toyota bZ4X Limited')).toBeInTheDocument()
     expect(screen.queryByText('Toyota Camry')).not.toBeInTheDocument()
   })
+
+  describe('cheapest to run sentence', () => {
+    const show = async (vehicles: (typeof camryDTO)[]) => {
+      mockFuelEconomyApi(vehicles)
+      compare(vehicles.map((vehicle) => vehicle.id))
+      render(<Compare />)
+      await screen.findByText(TEXTS.compare.energyCost)
+    }
+
+    it('names a clear winner', async () => {
+      await show([camryDTO, bz4xDTO])
+
+      expect(screen.getByText(TEXTS.compare.cheapestOne('Toyota bZ4X Limited'))).toBeInTheDocument()
+    })
+
+    it('names a plug-in hybrid when it is the cheapest', async () => {
+      await show([camryDTO, priusPrimeDTO])
+
+      expect(screen.getByText(TEXTS.compare.cheapestOne('Toyota Prius Prime SE'))).toBeInTheDocument()
+    })
+
+    it('names two tied vehicles', async () => {
+      await show([camryDTO, { ...camryDTO, id: '1', model: 'Camry LE' }])
+
+      expect(screen.getByText(TEXTS.compare.cheapestTie(['Toyota Camry', 'Toyota Camry LE']))).toBeInTheDocument()
+    })
+
+    it('ties two vehicles less than 0,05 € apart', async () => {
+      await show([bz4xDTO, { ...bz4xDTO, id: '2', model: 'bZ4X XLE', combE: '30.2' }])
+
+      expect(
+        screen.getByText(TEXTS.compare.cheapestTie(['Toyota bZ4X Limited', 'Toyota bZ4X XLE'])),
+      ).toBeInTheDocument()
+    })
+
+    it('names three tied vehicles', async () => {
+      await show([camryDTO, { ...camryDTO, id: '1', model: 'Camry LE' }, { ...camryDTO, id: '2', model: 'Camry XSE' }])
+
+      expect(
+        screen.getByText(TEXTS.compare.cheapestTie(['Toyota Camry', 'Toyota Camry LE', 'Toyota Camry XSE'])),
+      ).toBeInTheDocument()
+    })
+
+    it('does not tie vehicles 0,05 € or more apart', async () => {
+      await show([bz4xDTO, { ...bz4xDTO, id: '2', model: 'bZ4X XLE', combE: '30.6' }])
+
+      expect(screen.getByText(TEXTS.compare.cheapestOne('Toyota bZ4X Limited'))).toBeInTheDocument()
+      expect(
+        screen.queryByText(TEXTS.compare.cheapestTie(['Toyota bZ4X Limited', 'Toyota bZ4X XLE'])),
+      ).not.toBeInTheDocument()
+    })
+
+    it('is not shown with a single vehicle', async () => {
+      await show([camryDTO])
+
+      expect(screen.queryByText(TEXTS.compare.cheapestOne('Toyota Camry'))).not.toBeInTheDocument()
+    })
+
+    it('is not shown when only one vehicle has a cost', async () => {
+      await show([camryDTO, { ...priusPrimeDTO, comb08: '0' }])
+
+      expect(screen.queryByText(TEXTS.compare.cheapestOne('Toyota Camry'))).not.toBeInTheDocument()
+      expect(screen.queryByText(TEXTS.compare.cheapestOne('Toyota Prius Prime SE'))).not.toBeInTheDocument()
+    })
+  })
 })

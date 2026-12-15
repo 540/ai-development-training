@@ -63,3 +63,7 @@ export const cheapestToRun = (vehicles: Vehicle[]): Vehicle[] => {
     .filter(({ cost }) => Math.round((cost - lowest) * CENTS_PER_EURO) < marginCents)
     .map(({ vehicle }) => vehicle)
 }
+
+/** At least two vehicles have an energy cost, so there is something to compare */
+export const canCompareCost = (vehicles: Vehicle[]): boolean =>
+  vehicles.filter((vehicle) => energyCostPer100Km(vehicle) !== null).length >= 2

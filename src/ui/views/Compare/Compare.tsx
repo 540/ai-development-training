@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-import { cheapestToRun, ENERGY_PRICES, energyCostPer100Km } from '@/core/Vehicle/domain/energyCost'
+import { canCompareCost, cheapestToRun, ENERGY_PRICES, energyCostPer100Km } from '@/core/Vehicle/domain/energyCost'
 import { Vehicle } from '@/core/Vehicle/domain/Vehicle'
 import { Main } from '@/ui/components/Main'
 import { VehicleCardSkeleton } from '@/ui/components/VehicleCardSkeleton'
@@ -97,6 +97,16 @@ const formatCell = (row: Row, value: number | string | null): string => {
   return row.decimal ? formatConsumption(value) : formatNumber(value)
 }
 
+const vehicleName = (vehicle: Vehicle): string => `${vehicle.make} ${vehicle.model}`
+
+const cheapestSentence = (vehicles: Vehicle[]): string | null => {
+  if (!canCompareCost(vehicles)) {
+    return null
+  }
+  const names = cheapestToRun(vehicles).map(vehicleName)
+  return names.length === 1 ? TEXTS.compare.cheapestOne(names[0]) : TEXTS.compare.cheapestTie(names)
+}
+
 const Message: FC<{ children: ReactNode }> = ({ children }) => <Main>{children}</Main>
 
 export const Compare: FC = () => {
@@ -131,9 +141,12 @@ export const Compare: FC = () => {
     )
   }
 
+  const sentence = cheapestSentence(vehicles)
+
   return (
     <Main wide>
       <h1>{TEXTS.compare.title}</h1>
+      {sentence && <p className={classes.cheapest}>{sentence}</p>}
       <div className={classes.scroll}>
         <table className={classes.table}>
           <thead>
@@ -143,7 +156,7 @@ export const Compare: FC = () => {
                 <th key={vehicle.id} className={classes.vehicle} style={{ borderTopColor: FUEL_COLORS[vehicle.fuel] }}>
                   <Link to={detailsPath(vehicle.id)}>
                     <span className={classes.year}>{vehicle.year}</span>
-                    {vehicle.make} {vehicle.model}
+                    {vehicleName(vehicle)}
                   </Link>
                   <button className={classes.remove} onClick={() => toggle(vehicle.id)}>
                     {TEXTS.compare.remove}
