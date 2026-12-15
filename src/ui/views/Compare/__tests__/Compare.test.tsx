@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 
-import { bz4xDTO, camryDTO } from '@/test/fixtures'
+import { bz4xDTO, camryDTO, priusPrimeDTO } from '@/test/fixtures'
 import { mockFuelEconomyApi } from '@/test/utils/fuelEconomyApi'
 import { render } from '@/test/utils/render'
 import { TEXTS } from '@/ui/texts/texts'
@@ -25,6 +25,32 @@ describe('Compare', () => {
     const co2Row = screen.getByText(TEXTS.compare.co2).closest('tr')
     expect(within(co2Row!).getByText('0')).toHaveClass(/best/)
     expect(within(co2Row!).getByText('210')).not.toHaveClass(/best/)
+  })
+
+  it('shows the energy cost of each vehicle and highlights the cheapest', async () => {
+    mockFuelEconomyApi([camryDTO, bz4xDTO])
+    compare(['47085', '47219'])
+
+    render(<Compare />)
+
+    await screen.findByText('Toyota Camry')
+    const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
+    expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('3,74'))).toHaveClass(/best/)
+    expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('13,95'))).not.toHaveClass(/best/)
+    expect(screen.getByText(TEXTS.compare.energyCostNote)).toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(TEXTS.details.annualFuelCost))).not.toBeInTheDocument()
+  })
+
+  it('shows no energy cost for a plug-in hybrid and never highlights it', async () => {
+    mockFuelEconomyApi([camryDTO, priusPrimeDTO])
+    compare(['47085', '47501'])
+
+    render(<Compare />)
+
+    await screen.findByText('Toyota Camry')
+    const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
+    expect(within(energyCostRow!).getByText(TEXTS.compare.noData)).not.toHaveClass(/best/)
+    expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('13,95'))).toHaveClass(/best/)
   })
 
   it('removes a vehicle from the comparison', async () => {

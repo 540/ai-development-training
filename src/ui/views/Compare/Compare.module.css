@@ -54,3 +54,9 @@
   font-size: 12px;
   cursor: pointer;
 }
+
+.note {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
