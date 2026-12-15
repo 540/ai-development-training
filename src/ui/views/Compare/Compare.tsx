@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-import { cheapestToRun, energyCostPer100Km } from '@/core/Vehicle/domain/energyCost'
+import { cheapestToRun, ENERGY_PRICES, energyCostPer100Km } from '@/core/Vehicle/domain/energyCost'
 import { Vehicle } from '@/core/Vehicle/domain/Vehicle'
 import { Main } from '@/ui/components/Main'
 import { VehicleCardSkeleton } from '@/ui/components/VehicleCardSkeleton'
@@ -168,7 +168,13 @@ export const Compare: FC = () => {
           </tbody>
         </table>
       </div>
-      <p className={classes.note}>{TEXTS.compare.energyCostNote}</p>
+      <p className={classes.note}>
+        {TEXTS.compare.energyCostNote(
+          formatEuros(ENERGY_PRICES.gasolineEurosPerLiter),
+          formatEuros(ENERGY_PRICES.dieselEurosPerLiter),
+          formatEuros(ENERGY_PRICES.electricityEurosPerKwh)
+        )}
+      </p>
     </Main>
   )
 }

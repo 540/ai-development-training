@@ -37,7 +37,7 @@ describe('Compare', () => {
     const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
     expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('3,74'))).toHaveClass(/best/)
     expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('13,95'))).not.toHaveClass(/best/)
-    expect(screen.getByText(TEXTS.compare.energyCostNote)).toBeInTheDocument()
+    expect(screen.getByText(TEXTS.compare.energyCostNote('1,55', '1,45', '0,20'))).toBeInTheDocument()
     expect(screen.queryByText(new RegExp(TEXTS.details.annualFuelCost))).not.toBeInTheDocument()
   })
 
@@ -51,6 +51,33 @@ describe('Compare', () => {
     const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
     expect(within(energyCostRow!).getByText(TEXTS.compare.noData)).not.toHaveClass(/best/)
     expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('13,95'))).toHaveClass(/best/)
+  })
+
+  it('highlights nothing when there is a single vehicle', async () => {
+    mockFuelEconomyApi([camryDTO])
+    compare(['47085'])
+
+    render(<Compare />)
+
+    await screen.findByText('Toyota Camry')
+    const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
+    expect(within(energyCostRow!).getByText(TEXTS.compare.energyCostValue('13,95'))).not.toHaveClass(/best/)
+    const co2Row = screen.getByText(TEXTS.compare.co2).closest('tr')
+    expect(within(co2Row!).getByText('210')).not.toHaveClass(/best/)
+  })
+
+  it('highlights every vehicle tied for the cheapest energy cost', async () => {
+    const camryTwinDTO = { ...camryDTO, id: '1' }
+    mockFuelEconomyApi([camryDTO, camryTwinDTO])
+    compare(['47085', '1'])
+
+    render(<Compare />)
+
+    await screen.findAllByText('Toyota Camry')
+    const energyCostRow = screen.getByText(TEXTS.compare.energyCost).closest('tr')
+    const cells = within(energyCostRow!).getAllByText(TEXTS.compare.energyCostValue('13,95'))
+    expect(cells).toHaveLength(2)
+    cells.forEach((cell) => expect(cell).toHaveClass(/best/))
   })
 
   it('removes a vehicle from the comparison', async () => {

@@ -1,4 +1,4 @@
-import { Consumption, Vehicle } from './Vehicle'
+import { Consumption, FuelKind, Vehicle } from './Vehicle'
 
 /**
  * Average energy prices in Spain, December 2026. The source does not give them:
@@ -19,28 +19,27 @@ const CENTS_PER_EURO = 100
 const combinedCost = (consumption: Consumption | null, price: number): number | null =>
   consumption === null ? null : Math.round(consumption.combined * price * CENTS_PER_EURO) / CENTS_PER_EURO
 
+interface PricedEnergy {
+  consumption: (vehicle: Vehicle) => Consumption | null
+  price: number
+}
+
+/** Which consumption each priced fuel kind uses and what its energy costs */
+const PRICED_ENERGY: Partial<Record<FuelKind, PricedEnergy>> = {
+  gasoline: { consumption: (vehicle) => vehicle.liters, price: ENERGY_PRICES.gasolineEurosPerLiter },
+  hybrid: { consumption: (vehicle) => vehicle.liters, price: ENERGY_PRICES.gasolineEurosPerLiter },
+  diesel: { consumption: (vehicle) => vehicle.liters, price: ENERGY_PRICES.dieselEurosPerLiter },
+  electric: { consumption: (vehicle) => vehicle.electricity, price: ENERGY_PRICES.electricityEurosPerKwh },
+}
+
 /**
  * What the energy to drive 100 km costs in Spain, in euros rounded to cents,
  * using the combined consumption. Null when there is no price for the fuel
  * or the source gives no consumption.
  */
 export const energyCostPer100Km = (vehicle: Vehicle): number | null => {
-  switch (vehicle.fuel) {
-    case 'gasoline':
-    case 'hybrid':
-      return combinedCost(vehicle.liters, ENERGY_PRICES.gasolineEurosPerLiter)
-    case 'diesel':
-      return combinedCost(vehicle.liters, ENERGY_PRICES.dieselEurosPerLiter)
-    case 'electric':
-      return combinedCost(vehicle.electricity, ENERGY_PRICES.electricityEurosPerKwh)
-    case 'plugInHybrid':
-    case 'flexFuel':
-    case 'naturalGas':
-    case 'bifuelNaturalGas':
-    case 'bifuelLpg':
-    case 'hydrogen':
-      return null
-  }
+  const energy = PRICED_ENERGY[vehicle.fuel]
+  return energy === undefined ? null : combinedCost(energy.consumption(vehicle), energy.price)
 }
 
 /**

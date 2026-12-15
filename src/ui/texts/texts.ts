@@ -82,8 +82,8 @@ export const TEXTS = {
     energyCost: 'Coste de energía',
     energyCostValue: (amount: string) => `${amount} €/100 km`,
     noData: 'Sin dato',
-    energyCostNote:
-      'Solo energía, con consumo combinado. Precios medios en España, diciembre de 2026: gasolina 1,55 €/L, diésel 1,45 €/L y electricidad 0,20 €/kWh (carga en casa). No incluye compra, impuestos ni mantenimiento.',
+    energyCostNote: (gasoline: string, diesel: string, electricity: string) =>
+      `Solo energía, con consumo combinado. Precios medios en España, diciembre de 2026: gasolina ${gasoline} €/L, diésel ${diesel} €/L y electricidad ${electricity} €/kWh (carga en casa). No incluye compra, impuestos ni mantenimiento.`,
     range: 'Autonomía (km)',
     fuelEconomyScore: 'Puntuación de consumo',
   },
