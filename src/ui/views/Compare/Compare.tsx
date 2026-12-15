@@ -55,7 +55,11 @@ const ROWS: Row[] = [
     title: TEXTS.compare.energyCost,
     value: (vehicle) => {
       const cost = energyCostPer100Km(vehicle)
-      return cost === null ? TEXTS.compare.noData : TEXTS.compare.energyCostValue(formatEuros(cost))
+      if (cost === null) {
+        return TEXTS.compare.noData
+      }
+      const mark = vehicle.fuel === 'plugInHybrid' ? TEXTS.compare.plugInHybridMark : ''
+      return TEXTS.compare.energyCostValue(formatEuros(cost)) + mark
     },
     highlighted: cheapestToRun,
   },
@@ -175,6 +179,9 @@ export const Compare: FC = () => {
           formatEuros(ENERGY_PRICES.electricityEurosPerKwh)
         )}
       </p>
+      {vehicles.some((vehicle) => vehicle.fuel === 'plugInHybrid') && (
+        <p className={classes.note}>{TEXTS.compare.plugInHybridNote}</p>
+      )}
     </Main>
   )
 }

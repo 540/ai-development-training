@@ -26,6 +26,10 @@ describe('energyCostPer100Km', () => {
     expect(energyCostPer100Km(withLiters('hybrid', 4))).toBe(6.2)
   })
 
+  it('prices a plug-in hybrid with its gasoline consumption only', () => {
+    expect(energyCostPer100Km({ ...withLiters('plugInHybrid', 2), electricity: bz4x.electricity })).toBe(3.1)
+  })
+
   it('prices electricity at 0,20 €/kWh', () => {
     expect(energyCostPer100Km(withKwh(16))).toBe(3.2)
   })
@@ -39,14 +43,14 @@ describe('energyCostPer100Km', () => {
     expect(energyCostPer100Km(bz4x)).toBe(3.74)
   })
 
-  it.each<FuelKind>(['plugInHybrid', 'flexFuel', 'naturalGas', 'bifuelNaturalGas', 'bifuelLpg', 'hydrogen'])(
+  it.each<FuelKind>(['flexFuel', 'naturalGas', 'bifuelNaturalGas', 'bifuelLpg', 'hydrogen'])(
     'has no cost for %s',
     (fuel) => {
       expect(energyCostPer100Km({ ...withLiters(fuel, 6), electricity: camry.liters })).toBeNull()
     },
   )
 
-  it.each<FuelKind>(['gasoline', 'hybrid', 'diesel'])('has no cost for %s without fuel consumption', (fuel) => {
+  it.each<FuelKind>(['gasoline', 'hybrid', 'plugInHybrid', 'diesel'])('has no cost for %s without fuel consumption', (fuel) => {
     expect(energyCostPer100Km({ ...camry, fuel, liters: null, electricity: bz4x.electricity })).toBeNull()
   })
 
@@ -77,6 +81,11 @@ describe('cheapestToRun', () => {
   it('does not tie a vehicle more than 0,05 € away', () => {
     const cheapest = at('1', 46.5)
     expect(cheapestToRun([at('2', 46.8), cheapest])).toEqual([cheapest])
+  })
+
+  it('lets a plug-in hybrid compete for the cheapest', () => {
+    const plugInHybrid = withLiters('plugInHybrid', 2)
+    expect(cheapestToRun([withLiters('gasoline', 6), plugInHybrid])).toEqual([plugInHybrid])
   })
 
   it('never picks a vehicle without a cost', () => {
