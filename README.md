@@ -63,6 +63,8 @@ pnpm duplication pnpm coverage   pnpm crap       pnpm mutation
 
 Se lanza desde Claude Code pidiéndole que ejecute el workflow `implement` con `{ task: "…" }` o `{ specFile: "specs/x.md" }`. Opciones: `maxRounds`, `minScore`, `skipBrowser`, `skipPr`, `baseBranch`, `model` y `effort`.
 
+`.claude/workflows/job.mjs` es la misma cadena para un orquestador que reparte issues del tracker: recibe la issue (`kind`, `task`, `baseBranch`, `branch`, `contextFile`) en una rama ya creada, no crea ramas, abre la PR con `Closes #<issue>` y devuelve un resultado estructurado (`pr-opened`, `not-ready` o `committed`). Con `kind: "fix"` arregla una PR abierta (checks en rojo, conflictos o hilos de revisión) y devuelve las respuestas a cada hilo.
+
 Cada paso existe también como skill suelta: `/review-pr [PR]`, `/verify-browser "criterios"`, `/commit` y `/open-pr`. Las skills de conocimiento, `car-domain` y `project-conventions`, las precargan los subagentes. La primera vez, `pnpm exec playwright install chromium` (el preflight lo hace solo).
 
 Las skills están en `.agents/skills/`; `.claude/skills` es un enlace a esa carpeta para Claude Code.
