@@ -1,6 +1,7 @@
 import { FC, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import { cheapestToRun, ENERGY_PRICES, energyCostPer100Km } from '@/core/Vehicle/domain/energyCost'
 import { Vehicle } from '@/core/Vehicle/domain/Vehicle'
 import { Main } from '@/ui/components/Main'
 import { VehicleCardSkeleton } from '@/ui/components/VehicleCardSkeleton'
@@ -9,7 +10,7 @@ import { detailsPath, paths } from '@/ui/router/paths'
 import { FUEL_COLORS } from '@/ui/styles/utils/colors'
 import { driveLabel, FUEL_LABELS, transmissionLabel, vehicleClassLabel } from '@/ui/texts/labels'
 import { TEXTS } from '@/ui/texts/texts'
-import { EMPTY_VALUE, formatConsumption, formatNumber } from '@/ui/utils/format'
+import { EMPTY_VALUE, formatConsumption, formatEuros, formatNumber } from '@/ui/utils/format'
 
 import { useComparedVehicles } from './_hooks/useComparedVehicles'
 import classes from './Compare.module.css'
@@ -21,6 +22,8 @@ interface Row {
   best?: 'lowest' | 'highest'
   /** Show the number with one decimal */
   decimal?: boolean
+  /** Which vehicles to highlight; replaces `best` when given */
+  highlighted?: (vehicles: Vehicle[]) => Vehicle[]
 }
 
 const ROWS: Row[] = [
@@ -48,17 +51,36 @@ const ROWS: Row[] = [
     decimal: true,
   },
   { title: TEXTS.compare.co2, value: (vehicle) => vehicle.co2, best: 'lowest' },
-  { title: TEXTS.compare.annualFuelCost, value: (vehicle) => vehicle.annualFuelCostUsd, best: 'lowest' },
+  {
+    title: TEXTS.compare.energyCost,
+    value: (vehicle) => {
+      const cost = energyCostPer100Km(vehicle)
+      return cost === null ? TEXTS.compare.noData : TEXTS.compare.energyCostValue(formatEuros(cost))
+    },
+    highlighted: cheapestToRun,
+  },
   { title: TEXTS.compare.range, value: (vehicle) => vehicle.range, best: 'highest' },
   { title: TEXTS.compare.fuelEconomyScore, value: (vehicle) => vehicle.fuelEconomyScore, best: 'highest' },
 ]
 
 const bestValue = (row: Row, vehicles: Vehicle[]): number | null => {
   const numbers = vehicles.map(row.value).filter((value): value is number => typeof value === 'number')
-  if (!row.best || vehicles.length < 2 || numbers.length === 0) {
+  if (!row.best || numbers.length === 0) {
     return null
   }
   return row.best === 'lowest' ? Math.min(...numbers) : Math.max(...numbers)
+}
+
+const isHighlighted = (row: Row, vehicles: Vehicle[]): ((vehicle: Vehicle) => boolean) => {
+  if (vehicles.length < 2) {
+    return () => false
+  }
+  if (row.highlighted) {
+    const highlighted = row.highlighted(vehicles)
+    return (vehicle) => highlighted.includes(vehicle)
+  }
+  const best = bestValue(row, vehicles)
+  return (vehicle) => best !== null && row.value(vehicle) === best
 }
 
 const formatCell = (row: Row, value: number | string | null): string => {
@@ -128,14 +150,14 @@ export const Compare: FC = () => {
           </thead>
           <tbody>
             {ROWS.map((row) => {
-              const best = bestValue(row, vehicles)
+              const highlight = isHighlighted(row, vehicles)
               return (
                 <tr key={row.title}>
                   <th>{row.title}</th>
                   {vehicles.map((vehicle) => {
                     const value = row.value(vehicle)
                     return (
-                      <td key={vehicle.id} className={best !== null && value === best ? classes.best : undefined}>
+                      <td key={vehicle.id} className={highlight(vehicle) ? classes.best : undefined}>
                         {formatCell(row, value)}
                       </td>
                     )
@@ -146,6 +168,13 @@ export const Compare: FC = () => {
           </tbody>
         </table>
       </div>
+      <p className={classes.note}>
+        {TEXTS.compare.energyCostNote(
+          formatEuros(ENERGY_PRICES.gasolineEurosPerLiter),
+          formatEuros(ENERGY_PRICES.dieselEurosPerLiter),
+          formatEuros(ENERGY_PRICES.electricityEurosPerKwh)
+        )}
+      </p>
     </Main>
   )
 }
