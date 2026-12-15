@@ -131,6 +131,8 @@ describe('Compare', () => {
       render(<Compare />)
       await screen.findByText(TEXTS.compare.energyCost)
     }
+    const anyCheapestOne = new RegExp(`^${TEXTS.compare.cheapestOne('.+')}$`)
+    const anyCheapestTie = new RegExp(`^${TEXTS.compare.cheapestTie(['.+', '.+'])}$`)
 
     it('names a clear winner', async () => {
       await show([camryDTO, bz4xDTO])
@@ -170,22 +172,21 @@ describe('Compare', () => {
       await show([bz4xDTO, { ...bz4xDTO, id: '2', model: 'bZ4X XLE', combE: '30.6' }])
 
       expect(screen.getByText(TEXTS.compare.cheapestOne('Toyota bZ4X Limited'))).toBeInTheDocument()
-      expect(
-        screen.queryByText(TEXTS.compare.cheapestTie(['Toyota bZ4X Limited', 'Toyota bZ4X XLE'])),
-      ).not.toBeInTheDocument()
+      expect(screen.queryByText(anyCheapestTie)).not.toBeInTheDocument()
     })
 
     it('is not shown with a single vehicle', async () => {
       await show([camryDTO])
 
-      expect(screen.queryByText(TEXTS.compare.cheapestOne('Toyota Camry'))).not.toBeInTheDocument()
+      expect(screen.queryByText(anyCheapestOne)).not.toBeInTheDocument()
+      expect(screen.queryByText(anyCheapestTie)).not.toBeInTheDocument()
     })
 
     it('is not shown when only one vehicle has a cost', async () => {
       await show([camryDTO, { ...priusPrimeDTO, comb08: '0' }])
 
-      expect(screen.queryByText(TEXTS.compare.cheapestOne('Toyota Camry'))).not.toBeInTheDocument()
-      expect(screen.queryByText(TEXTS.compare.cheapestOne('Toyota Prius Prime SE'))).not.toBeInTheDocument()
+      expect(screen.queryByText(anyCheapestOne)).not.toBeInTheDocument()
+      expect(screen.queryByText(anyCheapestTie)).not.toBeInTheDocument()
     })
   })
 })
