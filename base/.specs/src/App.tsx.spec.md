@@ -6,7 +6,7 @@ predictable: spec
 - **Name:** src/App.tsx
 
 ### Description
-`App.tsx` — App. This project's call graph records DIRECT calls only, so a function passed to a container, destructured into an exported binding, or reached through a dynamic lookup is not one it can see. Within that limit it records no call to this module. At least one of its operations is exported. `App` builds `cambiarComparar`, and no requirement here is about what runs inside it. A throw was noticed in `pedir` and `lambda_162_76` that this analysis could not decide, so no requirement here says when they happen. Observed: “At line 212: Lookup in `nombresCombustible` can hit a built-in property.” 8 requirements: 8 violated.
+`App.tsx` — App. This project's call graph records DIRECT calls only, so a function passed to a container, destructured into an exported binding, or reached through a dynamic lookup is not one it can see. Within that limit it records no call to this module. At least one of its operations is exported. `App` builds `cambiarComparar`, and no requirement here is about what runs inside it. A throw was noticed in `pedir` that this analysis could not decide, so no requirement here says when it happens. REFUTED: “`lambda` throws `Error` unless the `ok` of `r` is present and is not falsy.” 9 requirements: 9 violated. 1 stated failure.
 
 ### Declarations
 
@@ -32,6 +32,9 @@ predictable: spec
 
 `pedir` — Declares 1 operation: `lambda_162`(`r`).
 
+Requires of its callers (1) — a `[violated]` one has a case where it fails:
+- for `lambda_162_76`: the `ok` of `r` is present and is not empty, zero or false [violated]
+
 `Home` — Declares 1 operation: `onChange`(`e`).
 
 ### Notation
@@ -41,9 +44,49 @@ A requirement is a condition an operation needs in order not to fail in the way 
 `implemented` — the operation exists in the code; every machine-written row carries it.
 
 Tags: `[implemented, violated]` — the analysis found a case where the condition fails.
-`[violated]` on the card above and `[implemented, violated]` on a row below are one state.
+`[implemented, stated-failure]` — the operation is stated to fail with a named error — a behaviour it has, and one this analysis did not settle as prevented.
+`[violated]` on the card above and `[implemented, violated]` on a row below are one state;
+likewise for the other one.
 
-On the cards: `internal` — nothing outside this file can reach the operation (a `private` member, or a declaration the module does not export), so a requirement here is not addressed to anybody outside it. `no requirement inferred` — no requirement on this page is about the operation. Either nothing was decided about it, or what was decided is not addressed to a caller (see `internal`); neither means nothing is needed. Where the analysis could not finish, the description above says so by name. Ids in the machine-managed sections below are assigned per run and are not stable references; cite the requirement's sentence.
+On the cards: `internal` — nothing outside this file can reach the operation (a `private` member, or a declaration the module does not export), so a requirement here is not addressed to anybody outside it. `no requirement inferred` — no requirement on this page is about the operation. Either nothing was decided about it, or what was decided is not addressed to a caller (see `internal`); neither means nothing is needed. Where the analysis could not finish, the description above says so by name.
+
+`falsy` is JavaScript's word for a value that counts as false in a condition: `false`, `0`, an empty string, `null`, `undefined` or `NaN`. Ids in the machine-managed sections below are assigned per run and are not stable references; cite the requirement's sentence.
+
+### Requirements
+
+#### pedir.lambda_162_76 <!-- predictable:group -->
+
+##### REQ-0001 [implemented, stated-failure]
+When the `ok` of `r` is not true, `pedir.lambda_162_76` fails saying "fallo".
+
+<!-- predictable:inferred -->
+
+<!-- predictable:subject=pedir.lambda_162_76 -->
+
+- **Code locations:** [src/App.tsx:162-165](../../src/App.tsx#L162-L165)
+
+<!-- predictable:code-locations=.predictable-code/specs/locations/SPEC-001/REQ-0001.md -->
+
+### Analysis
+
+#### pedir.lambda_162_76 <!-- predictable:group -->
+
+##### ANL-0001 [implemented, violated]
+`lambda` throws `Error` unless the `ok` of `r` is present and is not falsy.
+
+<!-- predictable:analysis -->
+
+<!-- predictable:subject=pedir.lambda_162_76 -->
+
+<!-- predictable:vc=il1.self-guard -->
+
+<!-- predictable:throws=Error -->
+
+<!-- predictable:canonical=`pedir.lambda_162_76` only works when the `ok` of `r` is present and is not empty, zero or false. -->
+
+- **Code locations:** [src/App.tsx:162-165](../../src/App.tsx#L162-L165)
+
+<!-- predictable:code-locations=.predictable-code/specs/locations/SPEC-001/ANL-0001.md -->
 
 ### Behaviours
 

@@ -4,5 +4,5 @@
  [{"specId": "SPEC-001",
    "name": "src/App.tsx",
    "key": "specs/src/App.tsx.spec.md"}],
- "newlyUndescribed": ["specs/src/App.tsx.spec.md"],
+ "newlyUndescribed": [],
  "lastSyncUndescribed": ["specs/src/App.tsx.spec.md"]}
