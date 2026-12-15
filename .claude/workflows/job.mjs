@@ -308,7 +308,9 @@ async function runJsonCommand(command, label, phaseTitle) {
 }
 
 // The worktree has no local copy of the base branch, so the checks that compare it with origin do not apply.
-const NOT_APPLICABLE = ['base-pushed', 'base-up-to-date']
+// The orchestrator names the local branch after the remote one plus a suffix of its own and pushes HEAD:<branch>,
+// so the local name never matches.
+const NOT_APPLICABLE = ['base-pushed', 'base-up-to-date', 'on-feature-branch']
 async function preflightOrThrow(skipBrowser) {
   phase('Preflight')
   const preflight = await runJsonCommand(PREFLIGHT_CMD + ' --branch ' + BRANCH + (skipBrowser ? ' --skip-browser' : ''), 'preflight', 'Preflight')
