@@ -2,7 +2,8 @@ import { VehicleRepository } from '../domain/VehicleRepository'
 import { MenuDTO, VehicleDTO } from './dto/Vehicle.dto'
 import { buildVehicle, toMenuItems } from './mappers/buildVehicle'
 
-const FUEL_ECONOMY_API_URL = 'https://www.fueleconomy.gov/ws/rest'
+// In development it points at the fake in fake-api/ (see .env.development)
+const FUEL_ECONOMY_API_URL = import.meta.env.VITE_FUEL_ECONOMY_API_URL ?? 'https://www.fueleconomy.gov/ws/rest'
 
 // Without this header the API answers in XML
 const getJSON = async <T>(path: string): Promise<T> => {

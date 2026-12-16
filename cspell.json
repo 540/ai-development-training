@@ -6,7 +6,8 @@
   ],
   "files": [
     "src/**/*.{ts,tsx,css}",
-    "tools/**/*.{ts,mjs}"
+    "tools/**/*.{ts,mjs}",
+    "fake-api/**/*.ts"
   ],
   "ignorePaths": [
     "node_modules",

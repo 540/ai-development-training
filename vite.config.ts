@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 import { configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
+import { fakeFuelEconomyApi } from './fake-api/fakeFuelEconomyApi'
+
 const FULL = { lines: 100, branches: 100 }
 
 export default defineConfig({
@@ -11,7 +13,7 @@ export default defineConfig({
       '@': '/src',
     },
   },
-  plugins: [react()],
+  plugins: [react(), fakeFuelEconomyApi()],
   test: {
     globals: true,
     environment: 'jsdom',
