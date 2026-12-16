@@ -1,3 +1,4 @@
+/* cspell:disable -- make and model names */
 /**
  * The cars the fake fueleconomy.gov serves, with figures close to the EPA's, in US units like the real API.
  * Each entry is one version; versions of the same make and model share the model name.

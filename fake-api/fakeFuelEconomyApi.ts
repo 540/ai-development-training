@@ -44,7 +44,7 @@ const toMenu = (items: MenuItem[]) => {
   return { menuItem: items.length === 1 ? items[0] : items }
 }
 
-const unique = (values: string[]) => [...new Set(values)]
+const unique = (values: string[]) => values.filter((value, index) => values.indexOf(value) === index)
 
 const isSoldIn = (entry: CatalogEntry, year: number) => year >= entry.from && year <= (entry.to ?? LAST_YEAR)
 
@@ -221,7 +221,9 @@ const route = (url: URL): Answer => {
 }
 
 const handler: Connect.NextHandleFunction = (request, response) => {
-  const { status, body } = route(new URL(request.url ?? '/', 'http://localhost'))
+  // Without @types/node the request type does not show url, which Node always sets
+  const { url } = request as { url?: string }
+  const { status, body } = route(new URL(url ?? '/', 'http://localhost'))
   setTimeout(() => {
     response.statusCode = status
     response.setHeader('Content-Type', 'application/json')
