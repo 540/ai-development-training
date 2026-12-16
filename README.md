@@ -1,9 +1,6 @@
 # Comparador de coches — con el harness montado
 
-Comparador de coches sobre la API de [fueleconomy.gov](https://www.fueleconomy.gov/feg/ws/) (EPA): listado por año y marca con buscador y filtros, ficha de cada versión y comparación lado a lado de hasta tres coches.
-
-> **Esta rama usa una API de prueba.** La API de fueleconomy.gov está caída, así que esta versión de la app trae sus propios datos de ejemplo: unos 60 coches de todas las marcas, con cifras parecidas a las reales. No hay que configurar nada: `pnpm install` y `pnpm dev`, como siempre.
-
+Comparador de coches sobre un fake de la API de [fueleconomy.gov](https://www.fueleconomy.gov/feg/ws/) (EPA), con coches de ejemplo, porque la API real está caída: listado por año y marca con buscador y filtros, ficha de cada versión y comparación lado a lado de hasta tres coches.
 
 La app es el pretexto. Esta rama cierra la progresión de las prácticas: el mismo comparador, con los guardarraíles del equipo y la red de verificación completa, para responder a una pregunta concreta: ¿puedo dejar de leer el código que escribe un agente si una red lo verifica por mí?
 
