@@ -4,7 +4,8 @@ import fuelIcon from './assets/fuel.svg'
 import boltIcon from './assets/bolt.svg'
 import leafIcon from './assets/leaf.svg'
 
-const API = 'https://www.fueleconomy.gov/ws/rest'
+// en desarrollo apunta al fake de fake-api/ (ver .env.development)
+const API = import.meta.env.VITE_FUEL_ECONOMY_API_URL || 'https://www.fueleconomy.gov/ws/rest'
 
 // colores de cada combustible (copiados del css, si cambias uno cambia el otro!!)
 const colores: any = {
