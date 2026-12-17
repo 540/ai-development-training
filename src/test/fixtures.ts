@@ -124,6 +124,31 @@ export const camry: Vehicle = {
   fiveYearSavingsUsd: -1750,
 }
 
+export const priusPrime: Vehicle = {
+  id: '47501',
+  year: 2024,
+  make: 'Toyota',
+  model: 'Prius Prime SE',
+  fuel: 'plugInHybrid',
+  fuelType: 'Regular Gas and Electricity',
+  vehicleClass: 'Midsize Cars',
+  drive: 'Front-Wheel Drive',
+  transmission: 'Automatic (variable gear ratios)',
+  cylinders: 4,
+  displacement: 2,
+  electricMotor: '120 kW AC Induction',
+  liters: { city: 4.4, highway: 4.6, combined: 4.5 },
+  electricity: { city: 14.9, highway: 18, combined: 16.2 },
+  co2: 31,
+  annualFuelCostUsd: 1250,
+  range: 966,
+  electricRange: 72,
+  utilityFactor: 0.71,
+  fuelEconomyScore: 9,
+  greenhouseGasScore: 10,
+  fiveYearSavingsUsd: 7500,
+}
+
 export const bz4x: Vehicle = {
   ...camry,
   id: '47219',
