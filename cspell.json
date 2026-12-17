@@ -24,6 +24,7 @@
     "bifuel",
     "displ",
     "enchufable",
+    "esios",
     "fueleconomy",
     "gpm",
     "lpg",
@@ -32,6 +33,7 @@
     "minicompact",
     "mpge",
     "pmsm",
+    "pvpc",
     "trany"
   ]
 }

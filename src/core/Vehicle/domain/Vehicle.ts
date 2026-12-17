@@ -104,3 +104,6 @@ export const GASOLINE_95_PRICE_EUR_PER_LITER = 1.445
 
 /** Automotive diesel in Spain with taxes, in €/L: EU Weekly Oil Bulletin, week of 2026-12-14 */
 export const DIESEL_PRICE_EUR_PER_LITER = 1.66
+
+/** Household electricity in Spain with taxes, in €/kWh: PVPC 2.0TD energy term, November 2026 average (REE ESIOS) */
+export const ELECTRICITY_PRICE_EUR_PER_KWH = 0.268
