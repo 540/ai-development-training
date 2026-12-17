@@ -29,6 +29,8 @@ El campo `atvType` dice la tecnología; si viene vacío, el coche es de gasolina
 | `Bifuel (LPG)` | `bifuelLpg` | Bifuel (GLP) |
 | `FCV` | `hydrogen` | Hidrógeno |
 
+En los flexibles (`FFV`) y los bifuel, `fuelType1` es "Regular Gasoline" y `comb08` es el consumo con gasolina; el del combustible alternativo (E85, GNC o GLP) va en `combA08`. Comprobado el 2026-12-17 con el Chevrolet Impala de 2014 (id 33979, E85) y el Impala Bi-Fuel (CNG) de 2015 (id 36045), en el `vehicles.csv` de la EPA, porque la API estaba en mantenimiento.
+
 ## Unidades
 
 La API mide como en EE. UU. y la app enseña unidades europeas. La conversión se hace una sola vez, al construir el `Vehicle`.
@@ -49,3 +51,14 @@ La API mide como en EE. UU. y la app enseña unidades europeas. La conversión s
 Los costes que sí trae están en **dólares y con precios de EE. UU.**: `fuelCost08` es el gasto anual en combustible y `youSaveSpend` lo que se ahorra o se gasta de más en 5 años frente al coche nuevo medio. No valen como coste en España.
 
 Cualquier cambio que necesite uno de estos datos tiene que decidir de dónde sale y dejarlo escrito como supuesto.
+
+### Supuestos para el coste de la energía en España
+
+- **Kilómetros al año**: 12.000.
+- **Gasolina 95** (Euro-super 95): **1,445 €/L** con impuestos. Semana del 2026-12-14, *Weekly Oil Bulletin – Weekly prices with taxes* de la Comisión Europea (https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en). El boletín da €/1000 L (1.445,26 para España): se divide entre 1000 y se redondea a 3 decimales.
+- **Gasóleo A**: **1,660 €/L** con impuestos. Misma semana y misma fuente (1.659,97 €/1000 L).
+- **Luz**: **0,268 €/kWh** con impuestos. Media de las 720 horas de noviembre de 2026 del término de energía del PVPC 2.0TD en la península (REE e·sios, 210,86 €/MWh sin impuestos), con el impuesto especial sobre la electricidad (5,11 %) y el IVA (21 %). No incluye el término de potencia.
+
+Los precios se actualizan a mano. Los de los carburantes y los km al año están en el código en `KILOMETERS_PER_YEAR`, `GASOLINE_95_PRICE_EUR_PER_LITER` y `DIESEL_PRICE_EUR_PER_LITER`, en `src/core/Vehicle/domain/Vehicle.ts`. El de la luz todavía no se usa en el código.
+
+Con ellos, el coste al año de un coche de combustión es consumo combinado (L/100 km) × 120 × precio del litro: gasóleo A para los diésel y gasolina 95 para gasolina, híbridos no enchufables, flexibles y bifuel. Eléctricos, enchufables, GNC puro e hidrógeno todavía no tienen coste.

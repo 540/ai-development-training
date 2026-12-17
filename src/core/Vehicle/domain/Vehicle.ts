@@ -95,3 +95,12 @@ export const VEHICLE_MAKES = [
 
 /** How many vehicles can be compared at once */
 export const MAX_COMPARED_VEHICLES = 3
+
+/** Kilometers a year the energy cost is worked out with (see CONTEXT.md) */
+export const KILOMETERS_PER_YEAR = 12000
+
+/** Euro-super 95 in Spain with taxes, in €/L: EU Weekly Oil Bulletin, week of 2026-12-14 */
+export const GASOLINE_95_PRICE_EUR_PER_LITER = 1.445
+
+/** Automotive diesel in Spain with taxes, in €/L: EU Weekly Oil Bulletin, week of 2026-12-14 */
+export const DIESEL_PRICE_EUR_PER_LITER = 1.66

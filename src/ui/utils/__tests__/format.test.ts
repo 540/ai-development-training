@@ -1,4 +1,4 @@
-import { formatConsumption, formatNumber, formatUsd } from '../format'
+import { formatConsumption, formatEuros, formatNumber, formatUsd } from '../format'
 
 describe('format', () => {
   it('writes decimals with a comma', () => {
@@ -12,6 +12,11 @@ describe('format', () => {
 
   it('writes a dash when there is no consumption', () => {
     expect(formatConsumption(null)).toBe('—')
+  })
+
+  it('writes euros without decimals, grouping thousands, with the symbol after the figure', () => {
+    expect(formatEuros(1234)).toBe('1.234 €')
+    expect(formatEuros(950)).toBe('950 €')
   })
 
   it('writes dollars with the symbol after the figure', () => {

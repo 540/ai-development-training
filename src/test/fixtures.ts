@@ -47,6 +47,20 @@ export const camryDTO: VehicleDTO = {
   youSaveSpend: '-1750',
 }
 
+/** 2024 Toyota Camry Hybrid LE, hybrid (API id 47092) */
+export const camryHybridDTO: VehicleDTO = {
+  ...emptyDTO,
+  id: '47092',
+  model: 'Camry Hybrid LE',
+  atvType: 'Hybrid',
+  trany: 'Automatic (AV-S6)',
+  cylinders: '4',
+  displ: '2.5',
+  city08: '51',
+  highway08: '53',
+  comb08: '52',
+}
+
 /** 2024 Toyota Prius Prime SE, plug-in hybrid (API id 47501) */
 export const priusPrimeDTO: VehicleDTO = {
   ...emptyDTO,
