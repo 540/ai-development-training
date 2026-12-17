@@ -16,6 +16,10 @@ const CAMRY_TIE = TEXTS.compare.cheapestTie(
   new Intl.ListFormat('es').format(['Toyota Camry 2024', 'Toyota Camry 2023']),
   KILOMETERS,
 )
+const SENTENCE_PREFIXES = [TEXTS.compare.cheapest('', ''), TEXTS.compare.cheapestTie('', '')].map(
+  (text) => text.split(':')[0],
+)
+const isCheapestSentence = (content: string) => SENTENCE_PREFIXES.some((prefix) => content.startsWith(prefix))
 
 describe('Compare', () => {
   it('asks to pick vehicles when there is nothing to compare', () => {
@@ -80,6 +84,7 @@ describe('Compare', () => {
     render(<Compare />)
 
     expect(await screen.findByText(HYBRID_WINS)).toBeInTheDocument()
+    expect(screen.getByText((content) => isCheapestSentence(content))).toBeInTheDocument()
   })
 
   it('names only the vehicles tied at the lowest cost', async () => {
@@ -98,7 +103,7 @@ describe('Compare', () => {
     render(<Compare />)
 
     expect(await screen.findByText('Toyota Camry')).toBeInTheDocument()
-    expect(screen.queryByText(TEXTS.compare.cheapest('Toyota Camry 2024', KILOMETERS))).not.toBeInTheDocument()
+    expect(screen.queryByText((content) => isCheapestSentence(content))).not.toBeInTheDocument()
   })
 
   it('hides the sentence with a single vehicle', async () => {
@@ -108,7 +113,7 @@ describe('Compare', () => {
     render(<Compare />)
 
     expect(await screen.findByText('Toyota Camry')).toBeInTheDocument()
-    expect(screen.queryByText(TEXTS.compare.cheapest('Toyota Camry 2024', KILOMETERS))).not.toBeInTheDocument()
+    expect(screen.queryByText((content) => isCheapestSentence(content))).not.toBeInTheDocument()
   })
 
   it('recalculates the sentence when a vehicle is removed', async () => {
