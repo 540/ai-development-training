@@ -47,6 +47,9 @@ export const camryDTO: VehicleDTO = {
   youSaveSpend: '-1750',
 }
 
+/** 2023 Toyota Camry, gasoline, same consumption as the 2024 one (made-up API id) */
+export const camry2023DTO: VehicleDTO = { ...camryDTO, id: '46000', year: '2023' }
+
 /** 2024 Toyota Camry Hybrid LE, hybrid (API id 47092) */
 export const camryHybridDTO: VehicleDTO = {
   ...emptyDTO,

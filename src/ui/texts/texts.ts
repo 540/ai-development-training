@@ -80,6 +80,9 @@ export const TEXTS = {
     electricity: 'Consumo eléctrico (kWh/100 km)',
     co2: 'CO₂ (g/km)',
     annualEnergyCost: 'Coste de energía al año en España',
+    cheapest: (name: string, kilometers: string) =>
+      `El más barato de usar en España: ${name} (con ${kilometers} km al año)`,
+    cheapestTie: (names: string, kilometers: string) => `Empatan: ${names} (con ${kilometers} km al año)`,
     range: 'Autonomía (km)',
     fuelEconomyScore: 'Puntuación de consumo',
   },
