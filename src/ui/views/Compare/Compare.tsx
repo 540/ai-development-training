@@ -2,7 +2,7 @@ import { FC, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { annualEnergyCost } from '@/core/Vehicle/domain/annualEnergyCost'
-import { Vehicle } from '@/core/Vehicle/domain/Vehicle'
+import { KILOMETERS_PER_YEAR, Vehicle } from '@/core/Vehicle/domain/Vehicle'
 import { Main } from '@/ui/components/Main'
 import { VehicleCardSkeleton } from '@/ui/components/VehicleCardSkeleton'
 import { useCompare } from '@/ui/hooks/compare'
@@ -83,6 +83,27 @@ const formatCell = (row: Row, value: number | string | null): string => {
   return row.decimal ? formatConsumption(value) : formatNumber(value)
 }
 
+const NAMES = new Intl.ListFormat('es', { type: 'conjunction' })
+
+/** Names the cheapest vehicle to run, or the tied ones; null with fewer than two costs */
+const cheapestSentence = (vehicles: Vehicle[]): string | null => {
+  const priced = vehicles.flatMap((vehicle) => {
+    const cost = roundedCost(vehicle)
+    return cost === null ? [] : [{ vehicle, cost }]
+  })
+  if (priced.length < 2) {
+    return null
+  }
+  const lowest = Math.min(...priced.map(({ cost }) => cost))
+  const names = priced
+    .filter(({ cost }) => cost === lowest)
+    .map(({ vehicle }) => `${vehicle.make} ${vehicle.model} ${vehicle.year}`)
+  const kilometers = formatNumber(KILOMETERS_PER_YEAR)
+  return names.length === 1
+    ? TEXTS.compare.cheapest(names[0], kilometers)
+    : TEXTS.compare.cheapestTie(NAMES.format(names), kilometers)
+}
+
 const Message: FC<{ children: ReactNode }> = ({ children }) => <Main>{children}</Main>
 
 export const Compare: FC = () => {
@@ -117,9 +138,12 @@ export const Compare: FC = () => {
     )
   }
 
+  const sentence = cheapestSentence(vehicles)
+
   return (
     <Main wide>
       <h1>{TEXTS.compare.title}</h1>
+      {sentence && <p className={classes.cheapest}>{sentence}</p>}
       <div className={classes.scroll}>
         <table className={classes.table}>
           <thead>

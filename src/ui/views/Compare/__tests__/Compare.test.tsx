@@ -1,14 +1,21 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 
-import { GASOLINE_95_PRICE_EUR_PER_LITER } from '@/core/Vehicle/domain/Vehicle'
-import { bz4xDTO, camryDTO, camryHybridDTO } from '@/test/fixtures'
+import { GASOLINE_95_PRICE_EUR_PER_LITER, KILOMETERS_PER_YEAR } from '@/core/Vehicle/domain/Vehicle'
+import { bz4xDTO, camry2023DTO, camryDTO, camryHybridDTO } from '@/test/fixtures'
 import { mockFuelEconomyApi } from '@/test/utils/fuelEconomyApi'
 import { render } from '@/test/utils/render'
 import { TEXTS } from '@/ui/texts/texts'
-import { EMPTY_VALUE, formatEuros } from '@/ui/utils/format'
+import { EMPTY_VALUE, formatEuros, formatNumber } from '@/ui/utils/format'
 import { Compare } from '../Compare'
 
 const compare = (ids: string[]) => localStorage.setItem('comparedVehicles', JSON.stringify(ids))
+
+const KILOMETERS = formatNumber(KILOMETERS_PER_YEAR)
+const HYBRID_WINS = TEXTS.compare.cheapest('Toyota Camry Hybrid LE 2024', KILOMETERS)
+const CAMRY_TIE = TEXTS.compare.cheapestTie(
+  new Intl.ListFormat('es').format(['Toyota Camry 2024', 'Toyota Camry 2023']),
+  KILOMETERS,
+)
 
 describe('Compare', () => {
   it('asks to pick vehicles when there is nothing to compare', () => {
@@ -64,5 +71,55 @@ describe('Compare', () => {
 
     expect(await screen.findByText('Toyota bZ4X Limited')).toBeInTheDocument()
     expect(screen.queryByText('Toyota Camry')).not.toBeInTheDocument()
+  })
+
+  it('names the cheapest vehicle to run in Spain', async () => {
+    mockFuelEconomyApi([camryDTO, camryHybridDTO, bz4xDTO])
+    compare(['47085', '47092', '47219'])
+
+    render(<Compare />)
+
+    expect(await screen.findByText(HYBRID_WINS)).toBeInTheDocument()
+  })
+
+  it('names only the vehicles tied at the lowest cost', async () => {
+    mockFuelEconomyApi([camryDTO, camry2023DTO, bz4xDTO])
+    compare(['47085', '46000', '47219'])
+
+    render(<Compare />)
+
+    expect(await screen.findByText(CAMRY_TIE)).toBeInTheDocument()
+  })
+
+  it('hides the sentence when fewer than two vehicles have a cost', async () => {
+    mockFuelEconomyApi([camryDTO, bz4xDTO])
+    compare(['47085', '47219'])
+
+    render(<Compare />)
+
+    expect(await screen.findByText('Toyota Camry')).toBeInTheDocument()
+    expect(screen.queryByText(TEXTS.compare.cheapest('Toyota Camry 2024', KILOMETERS))).not.toBeInTheDocument()
+  })
+
+  it('hides the sentence with a single vehicle', async () => {
+    mockFuelEconomyApi([camryDTO])
+    compare(['47085'])
+
+    render(<Compare />)
+
+    expect(await screen.findByText('Toyota Camry')).toBeInTheDocument()
+    expect(screen.queryByText(TEXTS.compare.cheapest('Toyota Camry 2024', KILOMETERS))).not.toBeInTheDocument()
+  })
+
+  it('recalculates the sentence when a vehicle is removed', async () => {
+    mockFuelEconomyApi([camryDTO, camry2023DTO, camryHybridDTO])
+    compare(['47085', '46000', '47092'])
+    render(<Compare />)
+    await screen.findByText(HYBRID_WINS)
+
+    fireEvent.click(screen.getAllByText(TEXTS.compare.remove)[2])
+
+    expect(await screen.findByText(CAMRY_TIE)).toBeInTheDocument()
+    expect(screen.queryByText(HYBRID_WINS)).not.toBeInTheDocument()
   })
 })
