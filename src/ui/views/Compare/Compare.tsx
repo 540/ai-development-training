@@ -1,6 +1,7 @@
 import { FC, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import { annualEnergyCost } from '@/core/Vehicle/domain/annualEnergyCost'
 import { Vehicle } from '@/core/Vehicle/domain/Vehicle'
 import { Main } from '@/ui/components/Main'
 import { VehicleCardSkeleton } from '@/ui/components/VehicleCardSkeleton'
@@ -9,7 +10,7 @@ import { detailsPath, paths } from '@/ui/router/paths'
 import { FUEL_COLORS } from '@/ui/styles/utils/colors'
 import { driveLabel, FUEL_LABELS, transmissionLabel, vehicleClassLabel } from '@/ui/texts/labels'
 import { TEXTS } from '@/ui/texts/texts'
-import { EMPTY_VALUE, formatConsumption, formatNumber } from '@/ui/utils/format'
+import { EMPTY_VALUE, formatConsumption, formatEuros, formatNumber } from '@/ui/utils/format'
 
 import { useComparedVehicles } from './_hooks/useComparedVehicles'
 import classes from './Compare.module.css'
@@ -21,6 +22,14 @@ interface Row {
   best?: 'lowest' | 'highest'
   /** Show the number with one decimal */
   decimal?: boolean
+  /** Show the number as an amount in euros */
+  euros?: boolean
+}
+
+/** Rounded to the euro, so the highlight compares what is shown */
+const roundedCost = (vehicle: Vehicle): number | null => {
+  const cost = annualEnergyCost(vehicle)
+  return cost === null ? null : Math.round(cost)
 }
 
 const ROWS: Row[] = [
@@ -48,7 +57,7 @@ const ROWS: Row[] = [
     decimal: true,
   },
   { title: TEXTS.compare.co2, value: (vehicle) => vehicle.co2, best: 'lowest' },
-  { title: TEXTS.compare.annualFuelCost, value: (vehicle) => vehicle.annualFuelCostUsd, best: 'lowest' },
+  { title: TEXTS.compare.annualEnergyCost, value: roundedCost, best: 'lowest', euros: true },
   { title: TEXTS.compare.range, value: (vehicle) => vehicle.range, best: 'highest' },
   { title: TEXTS.compare.fuelEconomyScore, value: (vehicle) => vehicle.fuelEconomyScore, best: 'highest' },
 ]
@@ -67,6 +76,9 @@ const formatCell = (row: Row, value: number | string | null): string => {
   }
   if (typeof value === 'string') {
     return value
+  }
+  if (row.euros) {
+    return formatEuros(value)
   }
   return row.decimal ? formatConsumption(value) : formatNumber(value)
 }

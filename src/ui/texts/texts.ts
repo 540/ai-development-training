@@ -79,7 +79,7 @@ export const TEXTS = {
     combinedLiters: 'Consumo combinado (L/100 km)',
     electricity: 'Consumo eléctrico (kWh/100 km)',
     co2: 'CO₂ (g/km)',
-    annualFuelCost: 'Gasto anual en combustible ($)',
+    annualEnergyCost: 'Coste de energía al año en España',
     range: 'Autonomía (km)',
     fuelEconomyScore: 'Puntuación de consumo',
   },
