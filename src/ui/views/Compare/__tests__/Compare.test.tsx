@@ -6,6 +6,9 @@ import { render } from '@/test/utils/render'
 import { TEXTS } from '@/ui/texts/texts'
 import { Compare } from '../Compare'
 
+const CHEAPEST_PREFIX = new RegExp(`^${TEXTS.compare.cheapestInSpain('', '').split(':')[0]}:`)
+const NOTE_PREFIX = new RegExp(`^${TEXTS.compare.energyCostInSpainNote('', '', '', '').split(' ')[0]} `)
+
 const compare = (ids: string[]) => localStorage.setItem('comparedVehicles', JSON.stringify(ids))
 
 describe('Compare', () => {
@@ -52,7 +55,8 @@ describe('Compare', () => {
     const costRow = screen.getByText(TEXTS.compare.energyCostInSpain).closest('tr')
     expect(within(costRow!).getByText('—')).toBeInTheDocument()
     expect(within(costRow!).getByText('2160')).toBeInTheDocument()
-    expect(screen.queryByText(TEXTS.compare.cheapestInSpain('2024 Toyota Camry', '2160'))).not.toBeInTheDocument()
+    expect(screen.queryByText(CHEAPEST_PREFIX)).not.toBeInTheDocument()
+    expect(screen.queryByText(NOTE_PREFIX)).not.toBeInTheDocument()
   })
 
   it('does not name a cheapest vehicle with a single vehicle', async () => {
@@ -62,7 +66,8 @@ describe('Compare', () => {
     render(<Compare />)
 
     expect(await screen.findByText('Toyota Camry')).toBeInTheDocument()
-    expect(screen.queryByText(TEXTS.compare.cheapestInSpain('2024 Toyota Camry', '2160'))).not.toBeInTheDocument()
+    expect(screen.queryByText(CHEAPEST_PREFIX)).not.toBeInTheDocument()
+    expect(screen.queryByText(NOTE_PREFIX)).not.toBeInTheDocument()
   })
 
   it('removes a vehicle from the comparison', async () => {
