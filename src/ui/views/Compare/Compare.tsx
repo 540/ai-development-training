@@ -17,7 +17,7 @@ import { detailsPath, paths } from '@/ui/router/paths'
 import { FUEL_COLORS } from '@/ui/styles/utils/colors'
 import { driveLabel, FUEL_LABELS, transmissionLabel, vehicleClassLabel } from '@/ui/texts/labels'
 import { TEXTS } from '@/ui/texts/texts'
-import { EMPTY_VALUE, formatConsumption, formatNumber } from '@/ui/utils/format'
+import { EMPTY_VALUE, formatConsumption, formatNumber, formatPrice } from '@/ui/utils/format'
 
 import { useComparedVehicles } from './_hooks/useComparedVehicles'
 import classes from './Compare.module.css'
@@ -130,9 +130,9 @@ export const Compare: FC = () => {
           <p className={classes.note}>
             {TEXTS.compare.energyCostInSpainNote(
               formatNumber(ANNUAL_KILOMETERS),
-              formatNumber(GASOLINE_PRICE_EUR_PER_LITER),
-              formatNumber(DIESEL_PRICE_EUR_PER_LITER),
-              formatNumber(ELECTRICITY_PRICE_EUR_PER_KWH),
+              formatPrice(GASOLINE_PRICE_EUR_PER_LITER),
+              formatPrice(DIESEL_PRICE_EUR_PER_LITER),
+              formatPrice(ELECTRICITY_PRICE_EUR_PER_KWH),
             )}
           </p>
         </>

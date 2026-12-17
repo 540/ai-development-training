@@ -11,5 +11,9 @@ export const formatConsumption = (value: number | null | undefined): string =>
     ? EMPTY_VALUE
     : value.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
+/** A price in euros, always with two decimals (1,60 and not 1,6) */
+export const formatPrice = (value: number): string =>
+  value.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
 /** An amount in US dollars, with the symbol after the figure */
 export const formatUsd = (value: number): string => `${formatNumber(value)} $`

@@ -11,7 +11,8 @@ export const ELECTRICITY_PRICE_EUR_PER_KWH = 0.2
 
 /**
  * Price of the liters each fuel kind burns. Hybrids, flex fuel and bifuel vehicles are
- * measured on gasoline. Natural gas and hydrogen have no price; electric vehicles burn no liters.
+ * measured on gasoline. Natural gas and hydrogen have no price in Spain, so they get no cost;
+ * electric vehicles burn no liters.
  */
 const PRICE_PER_LITER: Record<FuelKind, number | null> = {
   gasoline: GASOLINE_PRICE_EUR_PER_LITER,
@@ -26,26 +27,26 @@ const PRICE_PER_LITER: Record<FuelKind, number | null> = {
   hydrogen: null,
 }
 
+/** Cost of 100 km, mixing fuel and electricity by the utility factor when the vehicle uses both */
+const costPer100Km = (fuelCost: number | null, electricCost: number | null, utilityFactor: number): number | null =>
+  fuelCost !== null && electricCost !== null
+    ? utilityFactor * electricCost + (1 - utilityFactor) * fuelCost
+    : (fuelCost ?? electricCost)
+
 /**
  * Yearly energy cost of a vehicle in Spain, in whole euros, from its combined consumption.
  * A plug-in hybrid splits its kilometers between electricity and fuel by its utility factor.
- * Null when the source gives no consumption or the fuel has no price in Spain.
+ * Null when the source gives no consumption or the fuel has no price in Spain (natural gas, hydrogen).
  */
 export const annualEnergyCostEur = ({ fuel, liters, electricity, utilityFactor }: Vehicle): number | null => {
   const literPrice = PRICE_PER_LITER[fuel]
+  if (literPrice === null && fuel !== 'electric') {
+    return null
+  }
   const fuelCost = liters && literPrice !== null ? liters.combined * literPrice : null
-  if (liters && fuelCost === null) {
-    return null
-  }
   const electricCost = electricity ? electricity.combined * ELECTRICITY_PRICE_EUR_PER_KWH : null
-  const costPer100Km =
-    fuelCost !== null && electricCost !== null
-      ? utilityFactor * electricCost + (1 - utilityFactor) * fuelCost
-      : (fuelCost ?? electricCost)
-  if (costPer100Km === null) {
-    return null
-  }
-  return Math.round((costPer100Km * ANNUAL_KILOMETERS) / 100)
+  const cost = costPer100Km(fuelCost, electricCost, utilityFactor)
+  return cost === null ? null : Math.round((cost * ANNUAL_KILOMETERS) / 100)
 }
 
 export interface CheapestVehicle {

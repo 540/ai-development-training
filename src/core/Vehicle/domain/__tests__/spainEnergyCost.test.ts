@@ -61,6 +61,14 @@ describe('annualEnergyCostEur', () => {
     expect(annualEnergyCostEur({ ...camry, fuel: 'hydrogen', liters: null })).toBeNull()
   })
 
+  it('is unknown for hydrogen even when the source gives an electricity consumption', () => {
+    expect(annualEnergyCostEur({ ...bz4x, fuel: 'hydrogen', liters: null })).toBeNull()
+  })
+
+  it('prices an electric vehicle only by electricity even if the source gives liters', () => {
+    expect(annualEnergyCostEur({ ...bz4x, liters: camry.liters })).toBe(561)
+  })
+
   it('is unknown when the fuel has no price even if the vehicle also plugs in', () => {
     expect(annualEnergyCostEur({ ...priusPrime, fuel: 'naturalGas' })).toBeNull()
   })
