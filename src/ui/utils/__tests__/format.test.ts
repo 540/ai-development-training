@@ -1,4 +1,4 @@
-import { formatConsumption, formatNumber, formatUsd } from '../format'
+import { formatConsumption, formatNumber, formatPrice, formatUsd } from '../format'
 
 describe('format', () => {
   it('writes decimals with a comma', () => {
@@ -12,6 +12,12 @@ describe('format', () => {
 
   it('writes a dash when there is no consumption', () => {
     expect(formatConsumption(null)).toBe('—')
+  })
+
+  it('writes a price with two decimals', () => {
+    expect(formatPrice(1.6)).toBe('1,60')
+    expect(formatPrice(1.5)).toBe('1,50')
+    expect(formatPrice(0.2)).toBe('0,20')
   })
 
   it('writes dollars with the symbol after the figure', () => {
