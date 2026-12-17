@@ -1,9 +1,9 @@
 export const meta = {
   name: 'implement',
   description:
-    'Lleva una tarea del comparador de coches (texto libre o fichero de spec) hasta una PR en borrador contra harness: analiza y planifica, revisa el plan, crea la rama de feature, ejecuta un preflight determinista (acceso a git/gh, Chromium y pnpm check en verde de partida), implementa con tests, hace un bucle acotado de revisión (gates deterministas — pnpm check, duplicación, cobertura, CRAP y Stryker acotado al diff — más revisión puntuada con la skill review-pr y triaje por hallazgo; desde la ronda 2 solo los críticos y los gates en rojo compran otra vuelta) con salida en Merge Safety >= minScore y gates en verde, verifica en Chromium con Playwright y la API de fueleconomy.gov mockeada cuando hay UI visible, y abre la PR con salvedades y capturas. Totalmente autónomo.',
+    'Lleva una tarea del comparador de coches (texto libre o fichero de spec) hasta una PR en borrador contra harness-fake: analiza y planifica, revisa el plan, crea la rama de feature, ejecuta un preflight determinista (acceso a git/gh, Chromium y pnpm check en verde de partida), implementa con tests, hace un bucle acotado de revisión (gates deterministas — pnpm check, duplicación, cobertura, CRAP y Stryker acotado al diff — más revisión puntuada con la skill review-pr y triaje por hallazgo; desde la ronda 2 solo los críticos y los gates en rojo compran otra vuelta) con salida en Merge Safety >= minScore y gates en verde, verifica en Chromium con Playwright y la API de fueleconomy.gov mockeada cuando hay UI visible, y abre la PR con salvedades y capturas. Totalmente autónomo.',
   whenToUse:
-    'Lánzalo con args = { task: "..." } o args = { specFile: "specs/x.md" } (uno de los dos es obligatorio; si llegan los dos, manda la spec y task añade contexto). Opcionales: baseBranch (por defecto "harness"), maxRounds (rondas de revisión y verificación, por defecto 3), minScore (Merge Safety mínima, por defecto 8.5), skipBrowser (true para saltarse Verify), skipPr (true para parar antes del push), model y effort (sobrescriben todos los tiers a la vez).',
+    'Lánzalo con args = { task: "..." } o args = { specFile: "specs/x.md" } (uno de los dos es obligatorio; si llegan los dos, manda la spec y task añade contexto). Opcionales: baseBranch (por defecto "harness-fake"), maxRounds (rondas de revisión y verificación, por defecto 3), minScore (Merge Safety mínima, por defecto 8.5), skipBrowser (true para saltarse Verify), skipPr (true para parar antes del push), model y effort (sobrescriben todos los tiers a la vez).',
   phases: [
     { title: 'Analyze' },
     { title: 'Plan review' },
@@ -25,7 +25,7 @@ const TASK = typeof ARGS.task === 'string' ? ARGS.task.trim() : ''
 const SPEC_FILE = typeof ARGS.specFile === 'string' ? ARGS.specFile.trim() : ''
 if (!TASK && !SPEC_FILE) throw new Error('implement necesita args.task o args.specFile (p. ej. { task: "Añadir al comparador cuál de los coches sale más barato en España" })')
 
-const BASE = typeof ARGS.baseBranch === 'string' && ARGS.baseBranch ? ARGS.baseBranch : 'harness'
+const BASE = typeof ARGS.baseBranch === 'string' && ARGS.baseBranch ? ARGS.baseBranch : 'harness-fake'
 const MAX_ROUNDS = Number.isInteger(ARGS.maxRounds) && ARGS.maxRounds >= 1 ? ARGS.maxRounds : 3
 const MIN_SCORE = typeof ARGS.minScore === 'number' && ARGS.minScore >= 0 && ARGS.minScore <= 10 ? ARGS.minScore : 8.5
 const SKIP_BROWSER = ARGS.skipBrowser === true
