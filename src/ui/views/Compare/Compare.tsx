@@ -1,6 +1,14 @@
 import { FC, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import {
+  ANNUAL_KILOMETERS,
+  annualEnergyCostEur,
+  cheapestInSpain,
+  DIESEL_PRICE_EUR_PER_LITER,
+  ELECTRICITY_PRICE_EUR_PER_KWH,
+  GASOLINE_PRICE_EUR_PER_LITER,
+} from '@/core/Vehicle/domain/spainEnergyCost'
 import { Vehicle } from '@/core/Vehicle/domain/Vehicle'
 import { Main } from '@/ui/components/Main'
 import { VehicleCardSkeleton } from '@/ui/components/VehicleCardSkeleton'
@@ -49,6 +57,7 @@ const ROWS: Row[] = [
   },
   { title: TEXTS.compare.co2, value: (vehicle) => vehicle.co2, best: 'lowest' },
   { title: TEXTS.compare.annualFuelCost, value: (vehicle) => vehicle.annualFuelCostUsd, best: 'lowest' },
+  { title: TEXTS.compare.energyCostInSpain, value: annualEnergyCostEur, best: 'lowest' },
   { title: TEXTS.compare.range, value: (vehicle) => vehicle.range, best: 'highest' },
   { title: TEXTS.compare.fuelEconomyScore, value: (vehicle) => vehicle.fuelEconomyScore, best: 'highest' },
 ]
@@ -105,9 +114,29 @@ export const Compare: FC = () => {
     )
   }
 
+  const cheapest = cheapestInSpain(vehicles)
+
   return (
     <Main wide>
       <h1>{TEXTS.compare.title}</h1>
+      {cheapest && (
+        <>
+          <p className={classes.cheapest}>
+            {TEXTS.compare.cheapestInSpain(
+              `${cheapest.vehicle.year} ${cheapest.vehicle.make} ${cheapest.vehicle.model}`,
+              formatNumber(cheapest.cost),
+            )}
+          </p>
+          <p className={classes.note}>
+            {TEXTS.compare.energyCostInSpainNote(
+              formatNumber(ANNUAL_KILOMETERS),
+              formatNumber(GASOLINE_PRICE_EUR_PER_LITER),
+              formatNumber(DIESEL_PRICE_EUR_PER_LITER),
+              formatNumber(ELECTRICITY_PRICE_EUR_PER_KWH),
+            )}
+          </p>
+        </>
+      )}
       <div className={classes.scroll}>
         <table className={classes.table}>
           <thead>
